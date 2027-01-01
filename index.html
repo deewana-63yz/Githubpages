@@ -7,267 +7,117 @@
 <title>Interexive Dashboard</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#090d16;color:white;
+ font-family:Arial,sans-serif;padding:22px
 }
-
-body {
-  background: #090d16;
-  color: white;
-  font-family: Arial, sans-serif;
-  padding: 22px;
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:35px
 }
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 35px;
+.logo{font-size:23px;font-weight:bold;color:#62e6b1}
+.subtitle{color:#8993a7;font-size:13px;margin-top:6px}
+h2{font-size:23px;margin-bottom:8px}
+.muted{color:#8993a7;font-size:14px}
+.cards{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:15px;margin-top:25px
 }
-
-.logo {
-  font-size: 23px;
-  font-weight: bold;
-  color: #62e6b1;
+.card{
+ background:#141c2b;border:1px solid #263448;
+ border-radius:15px;padding:22px 15px
 }
-
-.subtitle {
-  color: #8993a7;
-  font-size: 13px;
-  margin-top: 6px;
+.card p{color:#a3aec0;font-size:13px}
+.number{
+ font-size:34px;font-weight:bold;
+ margin-top:15px;color:#62e6b1
 }
-
-h2 {
-  font-size: 23px;
-  margin-bottom: 8px;
+.section{
+ margin-top:30px;background:#141c2b;
+ border:1px solid #263448;border-radius:15px;padding:22px
 }
-
-.muted {
-  color: #8993a7;
-  font-size: 14px;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px;
-  margin-top: 25px;
-}
-
-.card {
-  background: #141c2b;
-  border: 1px solid #263448;
-  border-radius: 15px;
-  padding: 22px 15px;
-}
-
-.card p {
-  color: #a3aec0;
-  font-size: 13px;
-}
-
-.number {
-  font-size: 34px;
-  font-weight: bold;
-  margin-top: 15px;
-  color: #62e6b1;
-}
-
-.section {
-  margin-top: 30px;
-  background: #141c2b;
-  border: 1px solid #263448;
-  border-radius: 15px;
-  padding: 22px;
-}
-
-.status {
-  color: #62e6b1;
-  margin-top: 12px;
-  font-size: 13px;
-}
-
-button {
-  background: #62e6b1;
-  border: none;
-  border-radius: 8px;
-  padding: 11px 18px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-input {
-  display: block;
-  width: 100%;
-  padding: 13px;
-  margin: 12px 0;
-  border-radius: 8px;
-  border: 1px solid #35435a;
-  background: #141c2b;
-  color: white;
-}
-
-#dashboard {
-  display: none;
-}
-
-#login {
-  max-width: 400px;
-  margin: 90px auto;
-}
-
-@media(max-width: 450px) {
-  .cards {
-    grid-template-columns: 1fr;
-  }
+.status{color:#62e6b1;margin-top:12px;font-size:13px}
+@media(max-width:450px){
+ .cards{grid-template-columns:1fr}
 }
 </style>
 </head>
 
 <body>
 
-<div id="login">
-  <div class="logo">Interexive</div>
-  <h2 style="margin-top:25px">Dashboard Login</h2>
-  <p class="muted">Sign in to view your statistics.</p>
-
-  <input id="email" type="email" placeholder="Email">
-  <input id="password" type="password" placeholder="Password">
-
-  <button onclick="login()">Login</button>
-  <p id="error" class="status"></p>
-</div>
-
-<div id="dashboard">
-
 <header>
-  <div>
-    <div class="logo">INTEREXIVE</div>
-    <div class="subtitle">Downloads Analytics Dashboard</div>
-  </div>
-  <button onclick="logout()">Logout</button>
+ <div>
+  <div class="logo">INTEREXIVE</div>
+  <div class="subtitle">Downloads Analytics Dashboard</div>
+ </div>
 </header>
 
 <h2>Overview</h2>
 <p class="muted">Your website performance</p>
 
 <div class="cards">
+ <div class="card">
+  <p>Total Website Visits</p>
+  <div class="number" id="visits">0</div>
+ </div>
 
-  <div class="card">
-    <p>Total Website Visits</p>
-    <div class="number" id="visits">0</div>
-  </div>
-
-  <div class="card">
-    <p>Download Now Clicks</p>
-    <div class="number" id="downloads">0</div>
-  </div>
-
+ <div class="card">
+  <p>Download Now Clicks</p>
+  <div class="number" id="downloads">0</div>
+ </div>
 </div>
 
 <div class="section">
-  <h3>Live Statistics</h3>
-  <p class="status" id="connection">
-    Connecting to database...
-  </p>
-  <p class="muted" style="margin-top:15px">
-    Data updates automatically when new tracking
-    events are received.
-  </p>
-</div>
-
+ <h3>Live Statistics</h3>
+ <p class="status" id="connection">Connecting to database...</p>
+ <p class="muted" style="margin-top:15px">
+ Data updates automatically when new tracking events are received.
+ </p>
 </div>
 
 <script type="module">
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 
-import {
-  initializeApp
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-
-import {
-  getAuth,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-
-import {
-  getFirestore,
-  doc,
-  onSnapshot
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {getFirestore,doc,onSnapshot}
+from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 // YOUR FIREBASE CONFIG
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.firebasestorage.app",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+ apiKey: "YOUR_API_KEY",
+ authDomain: "YOUR_PROJECT.firebaseapp.com",
+ projectId: "YOUR_PROJECT_ID",
+ storageBucket: "YOUR_PROJECT.firebasestorage.app",
+ messagingSenderId: "YOUR_SENDER_ID",
+ appId: "YOUR_APP_ID"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
 
-window.login = async function() {
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
+const statsRef=doc(db,"stats","overview");
 
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
-    document.getElementById("error").textContent = "";
-  } catch (e) {
-    document.getElementById("error").textContent =
-      "Login failed. Check your details.";
-  }
-};
+onSnapshot(statsRef,snapshot=>{
+ if(snapshot.exists()){
+  const data=snapshot.data();
 
-window.logout = async function() {
-  await signOut(auth);
-};
+  document.getElementById("visits").textContent=
+   data.totalVisits ?? 0;
 
-onAuthStateChanged(auth, user => {
+  document.getElementById("downloads").textContent=
+   data.downloadClicks ?? 0;
 
-  document.getElementById("login").style.display =
-    user ? "none" : "block";
-
-  document.getElementById("dashboard").style.display =
-    user ? "block" : "none";
-
-  if (!user) return;
-
-  const statsRef = doc(db, "stats", "overview");
-
-  onSnapshot(statsRef, snapshot => {
-
-    if (snapshot.exists()) {
-      const data = snapshot.data();
-
-      document.getElementById("visits").textContent =
-        data.totalVisits ?? 0;
-
-      document.getElementById("downloads").textContent =
-        data.downloadClicks ?? 0;
-
-      document.getElementById("connection").textContent =
-        "[x]  Live Database Connected";
-
-    } else {
-      document.getElementById("connection").textContent =
-        "Waiting for tracking data...";
-    }
-
-  }, error => {
-    document.getElementById("connection").textContent =
-      "Database access error.";
-  });
-
+  document.getElementById("connection").textContent=
+   "● Live Database Connected";
+ }else{
+  document.getElementById("connection").textContent=
+   "Waiting for tracking data...";
+ }
+},error=>{
+ document.getElementById("connection").textContent=
+  "Database access error: "+error.message;
 });
-
 </script>
 
 </body>
